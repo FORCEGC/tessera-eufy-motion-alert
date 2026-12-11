@@ -1,0 +1,243 @@
+blueprint:
+  name: Tessera - Eufy motion alert with snapshot
+  description: >
+    When a Eufy camera detects motion (or a person, vehicle or pet), wake your
+    Tessera screens and show the camera's snapshot in an alert. A tap on the
+    picture opens the camera full screen.
+
+
+    Works with the Eufy Security integration (fuatakgun/eufy_security) and,
+    in fact, any camera with a motion sensor in Home Assistant. Your Eufy login
+    stays in that integration: this blueprint never sees it.
+
+
+    Quiet hours stop the alert at night (they can cross midnight, such as
+    22:00 to 07:00). Create one automation per camera.
+  domain: automation
+  author: FORCEGC
+  source_url: https://github.com/FORCEGC/tessera-eufy-motion-alert/blob/main/blueprints/automation/tessera_eufy_motion_alert.yaml
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    camera_section:
+      name: Camera
+      icon: mdi:cctv
+      input:
+        motion_sensors:
+          name: Detection sensors
+          description: >
+            The sensors that should trigger the alert. Eufy usually gives each
+            camera "Motion detected" and "Person detected" (and on some models
+            "Vehicle", "Pet" or "Crying") binary sensors. Pick one or more of the
+            same camera.
+          selector:
+            entity:
+              filter:
+                - domain: binary_sensor
+              multiple: true
+        camera:
+          name: Camera (snapshot)
+          description: >
+            The camera whose picture the screen shows. Eufy's camera entity shows
+            the snapshot of the last event, which is the car or person that set it
+            off. An image entity (an "event image") works too.
+          selector:
+            entity:
+              filter:
+                - domain: camera
+                - domain: image
+        picture_delay:
+          name: Wait for the snapshot
+          description: >
+            Seconds to wait after motion before showing the alert, so Eufy has time
+            to upload the new snapshot. Raise it if you see the previous picture.
+          default: 3
+          selector:
+            number:
+              min: 0
+              max: 20
+              step: 1
+              unit_of_measurement: s
+              mode: slider
+
+    quiet_section:
+      name: Quiet hours
+      icon: mdi:sleep
+      input:
+        quiet_enabled:
+          name: Use quiet hours
+          default: true
+          selector:
+            boolean: {}
+        quiet_start:
+          name: Quiet from
+          default: "22:00:00"
+          selector:
+            time: {}
+        quiet_end:
+          name: Quiet until
+          description: Earlier than "Quiet from" means the quiet hours run past midnight.
+          default: "07:00:00"
+          selector:
+            time: {}
+        quiet_days:
+          name: Quiet hours apply on
+          default: [mon, tue, wed, thu, fri, sat, sun]
+          selector:
+            select:
+              multiple: true
+              options:
+                - { label: Monday, value: mon }
+                - { label: Tuesday, value: tue }
+                - { label: Wednesday, value: wed }
+                - { label: Thursday, value: thu }
+                - { label: Friday, value: fri }
+                - { label: Saturday, value: sat }
+                - { label: Sunday, value: sun }
+        pause_entities:
+          name: Pause while on (optional)
+          description: >
+            Switches or helpers that mute these alerts while any of them is on,
+            such as an input_boolean "Camera alerts off" or a "Guests" mode.
+          default: []
+          selector:
+            entity:
+              filter:
+                - domain: input_boolean
+                - domain: switch
+              multiple: true
+
+    screen_section:
+      name: On the screen
+      icon: mdi:tablet
+      input:
+        screens:
+          name: Screens (optional)
+          description: >
+            Which Tessera screens get it: a device name (kitchen-screen), the name
+            Home Assistant shows, or a room. Separate several with commas. Leave
+            empty for every screen.
+          default: ""
+          selector:
+            text: {}
+        title:
+          name: Title (optional)
+          description: Leave empty for "Person at Front Door", "Motion at Driveway" and so on.
+          default: ""
+          selector:
+            text: {}
+        color:
+          name: Card color
+          default: orange
+          selector:
+            select:
+              options:
+                - { label: White, value: "" }
+                - { label: Red, value: red }
+                - { label: Orange, value: orange }
+                - { label: Yellow, value: yellow }
+                - { label: Green, value: green }
+                - { label: Mint, value: mint }
+                - { label: Blue, value: blue }
+                - { label: Purple, value: purple }
+                - { label: Pink, value: pink }
+                - { label: Gray, value: gray }
+        timeout:
+          name: Show for
+          description: Seconds before the alert closes by itself. 0 keeps it until someone taps OK.
+          default: 60
+          selector:
+            number:
+              min: 0
+              max: 3600
+              step: 5
+              unit_of_measurement: s
+              mode: box
+        flash:
+          name: Blink the backlight
+          default: true
+          selector:
+            boolean: {}
+        cooldown:
+          name: Cooldown
+          description: Seconds to ignore new motion after an alert, so one visitor gives one alert.
+          default: 30
+          selector:
+            number:
+              min: 0
+              max: 600
+              step: 5
+              unit_of_measurement: s
+              mode: box
+
+mode: single
+max_exceeded: silent
+
+variables:
+  camera: !input camera
+  title_input: !input title
+  screens_input: !input screens
+  quiet_enabled: !input quiet_enabled
+  quiet_days: !input quiet_days
+  pause_entities: !input pause_entities
+  cooldown: !input cooldown
+
+triggers:
+  - trigger: state
+    entity_id: !input motion_sensors
+    from: "off"
+    to: "on"
+
+conditions:
+  # Muted by a pause switch or helper.
+  - condition: template
+    value_template: "{{ pause_entities | select('is_state', 'on') | list | count == 0 }}"
+  # Not within quiet hours (on the days they apply).
+  - condition: or
+    conditions:
+      - condition: template
+        value_template: "{{ not quiet_enabled }}"
+      - condition: not
+        conditions:
+          - condition: time
+            after: !input quiet_start
+            before: !input quiet_end
+            weekday: !input quiet_days
+
+actions:
+  - delay:
+      seconds: !input picture_delay
+  - variables:
+      sensor_id: "{{ trigger.entity_id }}"
+      sensor_name: "{{ state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id }}"
+      device_class: "{{ state_attr(trigger.entity_id, 'device_class') or '' }}"
+      kind: >-
+        {%- set s = (sensor_id ~ ' ' ~ sensor_name) | lower | replace('_', ' ') -%}
+        {%- if s is search('\\b(person|human|face)\\b') or device_class in ['occupancy', 'presence'] -%}person
+        {%- elif s is search('\\b(vehicle|car|truck)\\b') -%}vehicle
+        {%- elif s is search('\\b(pet|dog|cat|animal)\\b') -%}pet
+        {%- else -%}motion
+        {%- endif -%}
+      camera_name: >-
+        {%- set n = state_attr(camera, 'friendly_name') or (camera.split('.')[1] | replace('_', ' ') | title) -%}
+        {{- n | regex_replace('(?i)\\s+(camera|cam)$', '') -}}
+      alert_title: >-
+        {%- if title_input | trim -%}{{ title_input | trim }}
+        {%- else -%}{{ {'person': 'Person', 'vehicle': 'Vehicle', 'pet': 'Animal', 'motion': 'Motion'}[kind] }} at {{ camera_name }}
+        {%- endif -%}
+      alert_icon: "{{ {'person': 'account', 'vehicle': 'car', 'pet': 'dog', 'motion': 'motion-sensor'}[kind] }}"
+      alert_subtitle: "{{ sensor_name }} - {{ now().strftime('%-I:%M %p') }}"
+      screen_list: >-
+        {{ screens_input.split(',') | map('trim') | reject('eq', '') | list if screens_input | trim else '' }}
+  - event: esp_screens_show_alert
+    event_data:
+      screen: "{{ screen_list }}"
+      title: "{{ alert_title }}"
+      subtitle: "{{ alert_subtitle }}"
+      icon: "{{ alert_icon }}"
+      color: !input color
+      camera: "{{ camera }}"
+      timeout: !input timeout
+      flash: !input flash
+  - delay:
+      seconds: "{{ cooldown | int(30) }}"
