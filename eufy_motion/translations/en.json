@@ -1,0 +1,41 @@
+{
+  "_meta": { "name": "English" },
+  "screen": {
+    "title": "Motion at {name}",
+    "seen_at": "Motion at {time}",
+    "no_motion": "No motion yet",
+    "no_snapshot": "No snapshot from the camera",
+    "no_pictures": "This screen shows no pictures",
+    "choose_camera": "Choose a camera",
+    "tap_to_close": "Tap to close",
+    "alerts": "Motion alerts",
+    "quiet": "Quiet hours",
+    "quiet_from": "Quiet from",
+    "quiet_until": "Quiet until",
+    "seconds": "Show snapshot for",
+    "delay": "Wait for snapshot"
+  },
+  "app": {
+    "name": "Eufy motion",
+    "summary": "Wakes the screen with your Eufy camera's snapshot when it sees motion, with quiet hours.",
+    "tile_name": "Eufy camera",
+    "tile_example": "The driveway's latest snapshot, motion at 2:05 PM",
+    "card_name": "Motion snapshot",
+    "input_camera": "Camera",
+    "input_camera_hint": "The Eufy camera whose snapshot shows, such as camera.driveway. Put a tile of this camera on any page.",
+    "input_motion": "Motion sensor",
+    "input_motion_hint": "The sensor that wakes the screen, such as binary_sensor.driveway_motion_detected or person_detected.",
+    "setting_alerts": "Motion alerts",
+    "setting_alerts_hint": "Wake the screen and show the snapshot when the camera sees motion.",
+    "setting_quiet": "Quiet hours",
+    "setting_quiet_hint": "No alerts between Quiet from and Quiet until (they may run past midnight).",
+    "setting_quiet_from": "Quiet from",
+    "setting_quiet_from_hint": "The hour the quiet starts, 0 to 23 (22 is 10 PM).",
+    "setting_quiet_until": "Quiet until",
+    "setting_quiet_until_hint": "The hour the quiet ends, 0 to 23 (7 is 7 AM).",
+    "setting_seconds": "Show snapshot for",
+    "setting_seconds_hint": "Seconds before the snapshot closes by itself. A tap closes it at once.",
+    "setting_delay": "Wait for snapshot",
+    "setting_delay_hint": "Seconds between motion and the snapshot, so Eufy can upload the new picture first."
+  }
+}

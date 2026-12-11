@@ -1,10 +1,26 @@
 # Tessera: Eufy motion alert with snapshot
 
-When a Eufy camera sees motion, a person, a vehicle or a pet, your [Tessera](https://github.com/MaxGramser/homeassistant_espscreen)
-screen wakes up and shows the camera's snapshot. A tap on the picture opens the camera full screen. Quiet hours keep it
-dark at night.
+When a Eufy camera sees motion, your [Tessera](https://github.com/MaxGramser/homeassistant_espscreen) screen wakes up
+and shows the camera's snapshot. Quiet hours keep it dark at night. Two ways to install it; pick one.
+
+## Option 1: Tessera plugin (Add with a link)
+
+In Tessera, open **Plugins**, press **Add with a link** and paste:
+
+```
+https://github.com/FORCEGC/tessera-eufy-motion-alert/tree/main/eufy_motion
+```
+
+Setup steps and settings: [eufy_motion/README.md](eufy_motion/README.md). It builds into the screen's firmware, has
+its own camera tile, and its quiet hours and switches live on the screen.
+
+## Option 2: Home Assistant blueprint
+
+No firmware build; uses Tessera's built-in alert card. Several cameras, every screen, per-day quiet hours.
 
 [![Open your Home Assistant instance and show the blueprint import dialog with this blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FFORCEGC%2Ftessera-eufy-motion-alert%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ftessera_eufy_motion_alert.yaml)
+
+The rest of this page is about the blueprint.
 
 ## What it does
 

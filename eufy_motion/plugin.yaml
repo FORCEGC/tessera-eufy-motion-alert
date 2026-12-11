@@ -1,0 +1,99 @@
+# What a screen gets when it takes this plugin. Tessera includes this file from the screen's <name>.plugins.yaml with
+# CAMERA and MOTION filled in (the inputs chosen when the plugin was added), and adds the components folder beside it.
+defaults:
+  CAMERA: camera.front_door
+  MOTION: binary_sensor.front_door_motion_detected
+
+# The motion sensor, straight from Home Assistant: the screen sees it turn on wherever it is, on any page or in standby.
+binary_sensor:
+  - platform: homeassistant
+    id: eufy_motion_sensor
+    entity_id: ${MOTION}
+    internal: true
+
+# The camera's name, for the card's title ("Motion at Driveway").
+text_sensor:
+  - platform: homeassistant
+    id: eufy_motion_camera_name
+    entity_id: ${CAMERA}
+    attribute: friendly_name
+    internal: true
+
+# Settings, kept on the screen and shown in Home Assistant, in Tessera's editor and on the screen's settings page.
+switch:
+  - platform: template
+    id: eufy_motion_alerts
+    name: "Eufy motion alerts"
+    icon: mdi:cctv
+    optimistic: true
+    # Off until someone turns it on: a plugin that wakes the screen by what it senses asks first.
+    restore_mode: RESTORE_DEFAULT_OFF
+    entity_category: config
+  - platform: template
+    id: eufy_quiet_hours
+    name: "Eufy quiet hours"
+    icon: mdi:sleep
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    entity_category: config
+
+number:
+  - platform: template
+    id: eufy_quiet_from
+    name: "Eufy quiet from"
+    icon: mdi:weather-night
+    optimistic: true
+    min_value: 0
+    max_value: 23
+    step: 1
+    initial_value: 22
+    restore_value: true
+    unit_of_measurement: "h"
+    entity_category: config
+  - platform: template
+    id: eufy_quiet_until
+    name: "Eufy quiet until"
+    icon: mdi:weather-sunny
+    optimistic: true
+    min_value: 0
+    max_value: 23
+    step: 1
+    initial_value: 7
+    restore_value: true
+    unit_of_measurement: "h"
+    entity_category: config
+  - platform: template
+    id: eufy_alert_seconds
+    name: "Eufy alert seconds"
+    icon: mdi:timer-outline
+    optimistic: true
+    min_value: 10
+    max_value: 600
+    step: 10
+    initial_value: 60
+    restore_value: true
+    unit_of_measurement: "s"
+    entity_category: config
+  - platform: template
+    id: eufy_snapshot_delay
+    name: "Eufy snapshot delay"
+    icon: mdi:camera-timer
+    optimistic: true
+    min_value: 0
+    max_value: 20
+    step: 1
+    initial_value: 3
+    restore_value: true
+    unit_of_measurement: "s"
+    entity_category: config
+
+eufy_motion:
+  camera: ${CAMERA}
+  motion: eufy_motion_sensor
+  camera_name: eufy_motion_camera_name
+  alerts: eufy_motion_alerts
+  quiet: eufy_quiet_hours
+  quiet_from: eufy_quiet_from
+  quiet_until: eufy_quiet_until
+  seconds: eufy_alert_seconds
+  delay: eufy_snapshot_delay

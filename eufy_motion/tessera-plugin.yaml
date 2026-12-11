@@ -1,0 +1,51 @@
+# Eufy motion: when a Eufy camera (or any camera with a motion sensor in Home Assistant) sees motion, wake the screen
+# and open a card with the camera's snapshot, outside the quiet hours you set. The Eufy login lives in Home Assistant's
+# Eufy Security integration; the plugin only reads the camera and the motion sensor that integration makes.
+# Every field is explained in docs/MANIFEST.md of the plugins repository.
+id: eufy_motion
+version: 0.1.0
+api: "0.17"
+icon: cctv
+maintainer: FORCEGC
+license: MIT
+stage: beta
+topics: [home]
+requires:
+  esphome: 2026.6.2
+  psram: true
+boards: any
+flash_kb: 12
+
+permissions:
+  # The motion sensor the screen watches, and the camera whose name the card shows.
+  read_entities: ["{motion}", "{camera}"]
+
+inputs:
+  - { id: camera, kind: entity, domains: [camera, image], scope: screen, label: input_camera, hint: input_camera_hint }
+  - { id: motion, kind: entity, domains: [binary_sensor], scope: screen, label: input_motion, hint: input_motion_hint }
+
+tiles:
+  # The camera's latest snapshot with the time of the last motion. Place it on any page: a card shows a camera's
+  # picture only for a camera that is on the screen's layout.
+  - id: camera
+    name: tile_name
+    icon: cctv
+    sizes: { min: 1x1, max: 4x4 }
+    memory: 600
+    pictures: 1
+    domains: [camera, image]
+    example: tile_example
+    preview: { title: "{name}" }
+
+cards:
+  # The snapshot over the whole width of the glass, opened when motion is seen (or by a tap on the tile).
+  - { id: snapshot, name: card_name, wide: true, pictures: 1 }
+
+# The settings of plugin.yaml, in the plugin's details on the screen's Plugins tab and on the screen's settings page.
+settings:
+  - { key: eufy_motion_alerts, label: setting_alerts, hint: setting_alerts_hint }
+  - { key: eufy_quiet_hours, label: setting_quiet, hint: setting_quiet_hint }
+  - { key: eufy_quiet_from, label: setting_quiet_from, hint: setting_quiet_from_hint }
+  - { key: eufy_quiet_until, label: setting_quiet_until, hint: setting_quiet_until_hint }
+  - { key: eufy_alert_seconds, label: setting_seconds, hint: setting_seconds_hint }
+  - { key: eufy_snapshot_delay, label: setting_delay, hint: setting_delay_hint }

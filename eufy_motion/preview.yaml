@@ -1,0 +1,17 @@
+# What tools/preview.py shows (docs/PREVIEW.md). The bench draws a stand-in for the camera's picture.
+tiles:
+  - tile: camera
+    name: Driveway
+    entity: camera.driveway
+    sizes: [1x1, 2x2, 3x2]
+
+states:
+  camera.driveway:
+    state: idle
+    attributes: { friendly_name: Driveway }
+  binary_sensor.front_door_motion_detected:
+    state: "off"
+    attributes: { friendly_name: Driveway Motion detected, device_class: motion }
+
+cards:
+  - { card: snapshot, entity: camera.driveway, title: Motion at Driveway }
