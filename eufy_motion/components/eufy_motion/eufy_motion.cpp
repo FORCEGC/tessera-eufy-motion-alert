@@ -1,8 +1,11 @@
 #include "eufy_motion.h"
 #include "esphome/core/hal.h"
+#include "esphome/core/log.h"
 #include <string>
 
 namespace esphome::eufy_motion {
+
+static const char *const TAG = "eufy_motion";
 
 using tessera::Font;
 namespace ui = tessera::ui;
@@ -166,16 +169,6 @@ bool EufyMotion::quiet_now() const {
 }
 
 void EufyMotion::on_interval(uint32_t now_ms) {
-  // The sensor turning on, never the state it had when the screen started.
-  if (motion_ && motion_->has_state()) {
-    const bool on = motion_->state;
-    if (!seen_) {
-      seen_ = true;
-    } else if (on && !was_on_) {
-      on_motion(now_ms);
-    }
-    was_on_ = on;
-  }
   // The snapshot delay is over: show it.
   if (pending_ && now_ms - pending_ms_ >= static_cast<uint32_t>(value(delay_, 3)) * 1000u) {
     pending_ = false;
@@ -188,22 +181,46 @@ void EufyMotion::on_interval(uint32_t now_ms) {
   }
 }
 
-void EufyMotion::on_motion(uint32_t now_ms) {
+void EufyMotion::report(const std::string &what) {
+  const uint32_t now = tessera::epoch();
+  const std::string line = (now ? tessera::clock_text(now) + ": " : std::string()) + what;
+  ESP_LOGI(TAG, "%s", line.c_str());
+  if (status_) status_->publish_state(line);
+}
+
+void EufyMotion::motion_seen() {
+  const uint32_t now_ms = millis();
   last_motion_ = tessera::epoch();
   tessera::refresh();
-  if (!alerts_ || !alerts_->state || camera_.empty()) return;
-  if (quiet_now()) return;
-  if (alerted_ && now_ms - alerted_ms_ < COOLDOWN_MS) return;
+  if (!alerts_ || !alerts_->state) return report("motion, skipped: Motion alerts is off");
+  if (camera_.empty()) return report("motion, skipped: no camera chosen");
+  if (quiet_now()) return report("motion, skipped: quiet hours");
+  if (alerted_ && now_ms - alerted_ms_ < COOLDOWN_MS) return report("motion, skipped: within 30 s of the last alert");
+  alert(now_ms);
+}
+
+void EufyMotion::test_alert() {
+  last_motion_ = tessera::epoch();
+  alert(millis());
+}
+
+void EufyMotion::alert(uint32_t now_ms) {
   alerted_ = true;
   alerted_ms_ = now_ms;
   tessera::wake(this);  // the screen lights at once; the snapshot follows after the delay
   pending_ = true;
   pending_ms_ = now_ms;
+  report("motion, screen woken");
 }
 
 void EufyMotion::open_snapshot() {
   opening_by_motion_ = true;
-  if (!tessera::open_card(plugin_id(), "snapshot", camera_, -1, title())) opening_by_motion_ = false;
+  if (tessera::open_card(plugin_id(), "snapshot", camera_, -1, title())) {
+    report("motion, snapshot shown");
+  } else {
+    opening_by_motion_ = false;
+    report("motion, screen woken but the card did not open");
+  }
 }
 
 bool EufyMotion::settings(tessera::SettingsPage &page) {

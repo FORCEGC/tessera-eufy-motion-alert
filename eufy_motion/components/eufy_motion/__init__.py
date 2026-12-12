@@ -17,6 +17,7 @@ CONF_QUIET_FROM = "quiet_from"
 CONF_QUIET_UNTIL = "quiet_until"
 CONF_SECONDS = "seconds"
 CONF_DELAY = "delay"
+CONF_STATUS = "status"
 
 eufy_motion_ns = cg.esphome_ns.namespace("eufy_motion")
 EufyMotion = eufy_motion_ns.class_("EufyMotion", cg.Component)
@@ -33,6 +34,7 @@ CONFIG_SCHEMA = cv.Schema(
         cv.Required(CONF_QUIET_UNTIL): cv.use_id(number.Number),
         cv.Required(CONF_SECONDS): cv.use_id(number.Number),
         cv.Required(CONF_DELAY): cv.use_id(number.Number),
+        cv.Optional(CONF_STATUS): cv.use_id(text_sensor.TextSensor),
     }
 ).extend(cv.COMPONENT_SCHEMA)
 
@@ -50,3 +52,5 @@ async def to_code(config):
     cg.add(var.set_quiet_until(await cg.get_variable(config[CONF_QUIET_UNTIL])))
     cg.add(var.set_seconds(await cg.get_variable(config[CONF_SECONDS])))
     cg.add(var.set_delay(await cg.get_variable(config[CONF_DELAY])))
+    if CONF_STATUS in config:
+        cg.add(var.set_status(await cg.get_variable(config[CONF_STATUS])))

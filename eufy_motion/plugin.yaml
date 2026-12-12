@@ -10,6 +10,9 @@ binary_sensor:
     id: eufy_motion_sensor
     entity_id: ${MOTION}
     internal: true
+    # The moment it turns on, straight from ESPHome (0.2.0): no state to compare, nothing to miss.
+    on_press:
+      - lambda: id(eufy_motion_main).motion_seen();
 
 # The camera's name, for the card's title ("Motion at Driveway").
 text_sensor:
@@ -18,6 +21,22 @@ text_sensor:
     entity_id: ${CAMERA}
     attribute: friendly_name
     internal: true
+  # What the plugin did with the last motion ("7:48 PM: shown", "7:48 PM: skipped, quiet hours"), in Home Assistant.
+  - platform: template
+    id: eufy_motion_status
+    name: "Eufy motion status"
+    icon: mdi:cctv
+    entity_category: diagnostic
+
+# Shows the alert now, as motion would, past the quiet hours and the cooldown: to try it out.
+button:
+  - platform: template
+    id: eufy_motion_test
+    name: "Eufy test alert"
+    icon: mdi:cctv
+    entity_category: config
+    on_press:
+      - lambda: id(eufy_motion_main).test_alert();
 
 # Settings, kept on the screen and shown in Home Assistant, in Tessera's editor and on the screen's settings page.
 switch:
@@ -88,9 +107,11 @@ number:
     entity_category: config
 
 eufy_motion:
+  id: eufy_motion_main
   camera: ${CAMERA}
   motion: eufy_motion_sensor
   camera_name: eufy_motion_camera_name
+  status: eufy_motion_status
   alerts: eufy_motion_alerts
   quiet: eufy_quiet_hours
   quiet_from: eufy_quiet_from

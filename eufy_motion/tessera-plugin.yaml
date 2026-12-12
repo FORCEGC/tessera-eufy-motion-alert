@@ -3,7 +3,7 @@
 # Eufy Security integration; the plugin only reads the camera and the motion sensor that integration makes.
 # Every field is explained in docs/MANIFEST.md of the plugins repository.
 id: eufy_motion
-version: 0.1.0
+version: 0.2.0
 api: "0.17"
 icon: cctv
 maintainer: FORCEGC

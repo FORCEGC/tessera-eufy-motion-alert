@@ -26,7 +26,8 @@ It works with any camera in Home Assistant that has a motion sensor, not only Eu
 3. In **Layout**, put the **Eufy camera** tile for that camera on any page (page 2 is fine).
 4. In the screen's **Plugins** tab, open Eufy motion, and under **Settings** turn on **Motion alerts**. Set **Quiet
    from** and **Quiet until** (hours, 0 to 23; 22 to 7 is 10 PM to 7 AM).
-5. Walk in front of the camera.
+5. Press **Eufy test alert** (the screen's device in Home Assistant) or walk in front of the camera.
+   **Eufy motion status** on the same device says what happened with the last motion.
 
 The same settings are on the screen itself: hold the top bar, then Settings, Plugins, Eufy motion.
 

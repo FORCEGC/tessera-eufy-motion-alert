@@ -31,6 +31,12 @@ class EufyMotion : public Component, public tessera::Plugin {
   void set_quiet_until(number::Number *n) { quiet_until_ = n; }
   void set_seconds(number::Number *n) { seconds_ = n; }
   void set_delay(number::Number *n) { delay_ = n; }
+  void set_status(text_sensor::TextSensor *s) { status_ = s; }
+
+  // The motion sensor turned on (its on_press in plugin.yaml).
+  void motion_seen();
+  // The "Eufy test alert" button: the alert now, past the quiet hours and the cooldown.
+  void test_alert();
 
   // The camera of plugin.yaml (the input chosen when the plugin was added).
   const std::string &camera() const { return camera_; }
@@ -48,7 +54,8 @@ class EufyMotion : public Component, public tessera::Plugin {
   uint32_t card_opened_ms_ = 0;
 
  protected:
-  void on_motion(uint32_t now_ms);
+  void alert(uint32_t now_ms);
+  void report(const std::string &what);
   void open_snapshot();
   static int value(number::Number *n, int fallback) {
     return n && n->has_state() ? static_cast<int>(n->state + 0.5f) : fallback;
@@ -59,8 +66,8 @@ class EufyMotion : public Component, public tessera::Plugin {
   text_sensor::TextSensor *camera_name_{};
   switch_::Switch *alerts_{}, *quiet_{};
   number::Number *quiet_from_{}, *quiet_until_{}, *seconds_{}, *delay_{};
+  text_sensor::TextSensor *status_{};
 
-  bool seen_ = false, was_on_ = false;     // the sensor's last state, to see it turn on
   bool pending_ = false;                   // motion seen, the card waits for the snapshot delay
   uint32_t pending_ms_ = 0;
   bool alerted_ = false;                   // an alert went out, for the cooldown
