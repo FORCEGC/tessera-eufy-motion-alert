@@ -21,6 +21,8 @@ class EufyMotion : public Component, public tessera::Plugin {
   float get_setup_priority() const override { return setup_priority::DATA; }
   void on_interval(uint32_t now_ms) override;
   bool settings(tessera::SettingsPage &page) override;
+  void on_standby(bool dark) override;
+  void on_cards_closed() override;
 
   void set_camera(const char *entity) { camera_ = entity; }
   void set_motion(binary_sensor::BinarySensor *s) { motion_ = s; }
@@ -37,6 +39,8 @@ class EufyMotion : public Component, public tessera::Plugin {
   void motion_seen();
   // The "Eufy test alert" button: the alert now, past the quiet hours and the cooldown.
   void test_alert();
+  // What happened, in the log and in "Eufy motion status".
+  void report(const std::string &what);
 
   // The camera of plugin.yaml (the input chosen when the plugin was added).
   const std::string &camera() const { return camera_; }
@@ -55,7 +59,6 @@ class EufyMotion : public Component, public tessera::Plugin {
 
  protected:
   void alert(uint32_t now_ms);
-  void report(const std::string &what);
   void open_snapshot();
   static int value(number::Number *n, int fallback) {
     return n && n->has_state() ? static_cast<int>(n->state + 0.5f) : fallback;

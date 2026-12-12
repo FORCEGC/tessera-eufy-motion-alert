@@ -22,6 +22,7 @@ class SnapshotCard : public tessera::Card {
  public:
   explicit SnapshotCard(EufyMotion *plugin) : plugin_(plugin) {}
   ~SnapshotCard() override {
+    plugin_->report("snapshot closed after " + std::to_string((millis() - plugin_->card_opened_ms_) / 1000) + " s");
     if (plugin_->card_ == this) {
       plugin_->card_ = nullptr;
       plugin_->card_by_motion_ = false;
@@ -33,6 +34,8 @@ class SnapshotCard : public tessera::Card {
     plugin_->card_by_motion_ = plugin_->opening_by_motion_;
     plugin_->opening_by_motion_ = false;
     plugin_->card_opened_ms_ = millis();
+    plugin_->report("snapshot drawn, " + std::to_string(c.width) + "x" + std::to_string(c.height) +
+                    (ui::pictures() ? "" : ", this screen shows no pictures"));
 
     std::string entity = c.entity ? c.entity : "";
     if (entity.empty()) entity = plugin_->camera();
@@ -211,6 +214,14 @@ void EufyMotion::alert(uint32_t now_ms) {
   pending_ = true;
   pending_ms_ = now_ms;
   report("motion, screen woken");
+}
+
+void EufyMotion::on_standby(bool dark) {
+  if (pending_ || card_) report(dark ? "screen went to standby" : "screen woke");
+}
+
+void EufyMotion::on_cards_closed() {
+  if (card_) report("Tessera closed the cards");
 }
 
 void EufyMotion::open_snapshot() {

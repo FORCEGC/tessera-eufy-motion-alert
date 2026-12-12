@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 - 2026-12-11
+- "Eufy motion status" also says when the snapshot card is drawn, when it closes and after how long, and when the
+  screen goes to standby or Tessera closes the cards: to see what takes a snapshot away.
+
 ## 0.2.0 - 2026-12-11
 - Motion is taken the moment the sensor turns on (its on_press), not by comparing states every quarter second.
 - New in Home Assistant: "Eufy motion status" says what the plugin did with the last motion (shown, or why it was
